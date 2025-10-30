@@ -1,28 +1,29 @@
 <script setup>
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout.vue";
-import { Head, Link, usePage } from "@inertiajs/vue3";
-import {
-    BarChart3,
-    FileText,
-    Users,
-    CheckCircle,
-    Settings,
-    LogOut,
-} from "lucide-vue-next";
+import { Head, Link } from "@inertiajs/vue3";
+import { Users, GraduationCap, BookOpen, TrendingUp } from "lucide-vue-next";
 
-const user = usePage().props.auth.user;
+const props = defineProps({
+    alumnos: Array,
+    auth: Object,
+});
 
 const sidebarLinks = [
-    { name: "Inicio", route: "/dashboard", icon: BarChart3 },
+    { name: "Dashboard", route: "/dashboard", icon: GraduationCap },
     { name: "Gestión de Alumnos", route: "/alumnos", icon: Users },
-    { name: "Emisión de Títulos", route: "/titulos", icon: FileText },
-    { name: "Validaciones", route: "/validaciones", icon: CheckCircle },
-    { name: "Configuración", route: "/configuracion", icon: Settings },
 ];
+
+// Estadísticas calculadas
+const totalAlumnos = props.alumnos.length;
+const alumnosPorCurso = props.alumnos.reduce((acc, alumno) => {
+    acc[alumno.curso] = (acc[alumno.curso] || 0) + 1;
+    return acc;
+}, {});
+const cursosActivos = Object.keys(alumnosPorCurso).length;
 </script>
 
 <template>
-    <Head title="Sistema Digital y Emisión de Títulos" />
+    <Head title="Dashboard" />
 
     <AuthenticatedLayout>
         <div class="flex min-h-screen bg-gray-100">
@@ -30,7 +31,6 @@ const sidebarLinks = [
             <aside
                 class="w-64 bg-[#1e293b] text-gray-100 flex flex-col justify-between fixed inset-y-0 left-0"
             >
-                <!-- Logo -->
                 <div>
                     <div
                         class="flex items-center justify-center h-20 border-b border-gray-700"
@@ -42,7 +42,6 @@ const sidebarLinks = [
                         </h1>
                     </div>
 
-                    <!-- Navegación -->
                     <nav class="p-5 space-y-2">
                         <Link
                             v-for="link in sidebarLinks"
@@ -50,7 +49,7 @@ const sidebarLinks = [
                             :href="link.route"
                             class="flex items-center gap-3 px-4 py-3 rounded-md hover:bg-gray-700 transition"
                             :class="{
-                                'bg-gray-800': $page.url.startsWith(link.route),
+                                'bg-gray-800': $page.url === link.route,
                             }"
                         >
                             <component
@@ -63,131 +62,163 @@ const sidebarLinks = [
                         </Link>
                     </nav>
                 </div>
+            </aside>
 
-                <!-- Perfil (abajo del sidebar) -->
-                <div class="p-5 border-t border-gray-700">
-                    <div class="flex items-center gap-3">
-                        <div
-                            class="bg-blue-500 text-white rounded-full w-9 h-9 flex items-center justify-center font-semibold"
-                        >
-                            {{ user.name.charAt(0).toUpperCase() }}
+            <!-- Main Content -->
+            <main class="flex-1 ml-64 p-10">
+                <!-- Header -->
+                <div class="mb-8">
+                    <h1 class="text-3xl font-bold text-gray-800">Dashboard</h1>
+                    <p class="text-gray-600 mt-1">
+                        Bienvenido/a al Sistema de Gestión Estudiantil
+                    </p>
+                </div>
+
+                <!-- Cards Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                    <!-- Card de Bienvenida -->
+                    <div
+                        class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl shadow-lg p-8 text-white"
+                    >
+                        <div class="flex items-center gap-4 mb-4">
+                            <div
+                                class="w-16 h-16 bg-white bg-opacity-20 rounded-full flex items-center justify-center"
+                            >
+                                <GraduationCap class="w-6 h-6" />
+                            </div>
+                            <div>
+                                <h2 class="text-2xl font-bold">
+                                    ¡Bienvenido/a!
+                                </h2>
+                                <p class="text-blue-100">
+                                    {{ auth.user.name }}
+                                </p>
+                            </div>
                         </div>
-                        <div class="flex-1">
-                            <p class="text-sm font-semibold">{{ user.name }}</p>
-                            <p class="text-xs text-gray-400">Perfil</p>
+                        <p class="text-blue-50 leading-relaxed">
+                            Este es tu panel de control para gestionar toda la
+                            información estudiantil. Desde aquí puedes acceder a
+                            las diferentes funcionalidades del sistema y
+                            mantener actualizado el registro de alumnos.
+                        </p>
+                        <div class="mt-6 pt-6 border-t border-blue-400">
+                            <p class="text-sm text-blue-100">
+                                Sistema de Gestión Estudiantil SDET+
+                            </p>
                         </div>
+                    </div>
+
+                    <!-- Card de Estadísticas de Alumnos -->
+                    <div class="bg-white rounded-xl shadow-lg p-8">
+                        <div class="flex items-center justify-between mb-6">
+                            <div>
+                                <h2 class="text-xl font-bold text-gray-800">
+                                    Alumnos Registrados
+                                </h2>
+                                <p class="text-gray-600 text-sm">
+                                    Estadísticas del sistema
+                                </p>
+                            </div>
+                            <div
+                                class="w-12 h-12 bg-emerald-100 rounded-lg flex items-center justify-center"
+                            >
+                                <Users class="w-6 h-6 text-emerald-600" />
+                            </div>
+                        </div>
+
+                        <!-- Número Total -->
+                        <div class="mb-6">
+                            <div class="text-5xl font-bold text-gray-800 mb-1">
+                                {{ totalAlumnos }}
+                            </div>
+                            <p class="text-gray-600">Total de alumnos</p>
+                        </div>
+
+                        <!-- Detalles -->
+                        <div class="space-y-3">
+                            <div
+                                class="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
+                            >
+                                <div class="flex items-center gap-2">
+                                    <BookOpen class="w-5 h-5 text-blue-500" />
+                                    <span class="text-gray-700 font-medium"
+                                        >Cursos Activos</span
+                                    >
+                                </div>
+                                <span class="text-xl font-bold text-gray-800">
+                                    {{ cursosActivos }}
+                                </span>
+                            </div>
+
+                            <div
+                                class="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
+                            >
+                                <div class="flex items-center gap-2">
+                                    <TrendingUp
+                                        class="w-5 h-5 text-emerald-500"
+                                    />
+                                    <span class="text-gray-700 font-medium"
+                                        >Promedio por Curso</span
+                                    >
+                                </div>
+                                <span class="text-xl font-bold text-gray-800">
+                                    {{
+                                        cursosActivos > 0
+                                            ? Math.round(
+                                                  totalAlumnos / cursosActivos
+                                              )
+                                            : 0
+                                    }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Botón de Acción -->
                         <Link
-                            href="/logout"
-                            method="post"
-                            as="button"
-                            class="text-gray-400 hover:text-red-400"
+                            href="/alumnos"
+                            class="mt-6 w-full bg-blue-500 hover:bg-blue-600 text-white font-medium py-3 px-4 rounded-lg transition flex items-center justify-center gap-2"
                         >
-                            <LogOut class="w-5 h-5" />
+                            <Users class="w-5 h-5" />
+                            Ver Todos los Alumnos
                         </Link>
                     </div>
                 </div>
-            </aside>
 
-            <!-- Contenido principal -->
-            <main class="flex-1 ml-64 p-10">
-                <!-- Tarjetas de acceso directo -->
-                <div
-                    class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10"
-                >
-                    <Link
-                        href="/titulos"
-                        class="bg-white border border-gray-200 rounded-2xl p-6 flex items-center justify-between hover:shadow-lg transition group"
-                    >
-                        <div>
-                            <h3
-                                class="text-sm font-medium text-gray-500 group-hover:text-blue-500 transition"
-                            >
-                                Títulos Emitidos
-                            </h3>
-                            <p class="text-2xl font-bold text-gray-900 mt-1">
-                                128
-                            </p>
-                        </div>
-                        <div class="p-3 rounded-full bg-blue-50 text-blue-700">
-                            <FileText class="w-6 h-6" />
-                        </div>
-                    </Link>
+                <!-- Distribución por Cursos -->
+                <div class="bg-white rounded-xl shadow-lg p-8">
+                    <h2 class="text-xl font-bold text-gray-800 mb-6">
+                        Distribución por Cursos
+                    </h2>
 
-                    <Link
-                        href="/validaciones"
-                        class="bg-white border border-gray-200 rounded-2xl p-6 flex items-center justify-between hover:shadow-lg transition group"
-                    >
-                        <div>
-                            <h3
-                                class="text-sm font-medium text-gray-500 group-hover:text-yellow-500 transition"
-                            >
-                                Solicitudes Pendientes
-                            </h3>
-                            <p class="text-2xl font-bold text-gray-900 mt-1">
-                                32
-                            </p>
-                        </div>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
                         <div
-                            class="p-3 rounded-full bg-yellow-50 text-yellow-700"
+                            v-for="(cantidad, curso) in alumnosPorCurso"
+                            :key="curso"
+                            class="bg-gradient-to-br from-gray-50 to-gray-100 p-6 rounded-lg border border-gray-200 hover:shadow-md transition"
                         >
-                            <BarChart3 class="w-6 h-6" />
+                            <div class="text-center">
+                                <div class="text-3xl font-bold text-gray-800">
+                                    {{ cantidad }}
+                                </div>
+                                <div class="text-gray-600 mt-1">
+                                    Curso {{ curso }}°
+                                </div>
+                            </div>
                         </div>
-                    </Link>
+                    </div>
 
-                    <Link
-                        href="/alumnoz"
-                        class="bg-white border border-gray-200 rounded-2xl p-6 flex items-center justify-between hover:shadow-lg transition group"
+                    <div
+                        v-if="totalAlumnos === 0"
+                        class="text-center py-8 text-gray-500"
                     >
-                        <div>
-                            <h3
-                                class="text-sm font-medium text-gray-500 group-hover:text-gray-800 transition"
-                            >
-                                Gestión de Alumnos
-                            </h3>
-                            <p class="text-2xl font-bold text-gray-900 mt-1">
-                                54
-                            </p>
-                        </div>
-                        <div class="p-3 rounded-full bg-gray-100 text-gray-800">
-                            <Users class="w-6 h-6" />
-                        </div>
-                    </Link>
-
-                    <Link
-                        href="/validaciones"
-                        class="bg-white border border-gray-200 rounded-2xl p-6 flex items-center justify-between hover:shadow-lg transition group"
-                    >
-                        <div>
-                            <h3
-                                class="text-sm font-medium text-gray-500 group-hover:text-emerald-500 transition"
-                            >
-                                Títulos Validados
-                            </h3>
-                            <p class="text-2xl font-bold text-gray-900 mt-1">
-                                97
-                            </p>
-                        </div>
-                        <div
-                            class="p-3 rounded-full bg-emerald-50 text-emerald-700"
-                        >
-                            <CheckCircle class="w-6 h-6" />
-                        </div>
-                    </Link>
-                </div>
-
-                <!-- Descripción general -->
-                <div
-                    class="bg-white border border-gray-200 shadow-sm rounded-2xl p-6"
-                >
-                    <h3 class="text-lg font-semibold text-gray-800 mb-4">
-                        Bienvenido al Sistema Digital y Emisión de Títulos
-                    </h3>
-                    <p class="text-gray-600 leading-relaxed">
-                        Desde este panel puede administrar alumnos, generar
-                        títulos, validar documentos oficiales y gestionar todos
-                        los procesos del sistema de forma ágil, segura y
-                        centralizada.
-                    </p>
+                        <Users class="w-12 h-12 mx-auto mb-3 text-gray-400" />
+                        <p class="font-medium">
+                            No hay alumnos registrados aún
+                        </p>
+                        <p class="text-sm mt-1">
+                            Comienza agregando alumnos al sistema
+                        </p>
+                    </div>
                 </div>
             </main>
         </div>

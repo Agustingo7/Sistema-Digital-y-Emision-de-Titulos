@@ -1,7 +1,11 @@
 <?php
+// ============================================
+// 📁 web.php
+// ============================================
 
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\AlumnoController;
+use App\Http\Controllers\DashboardController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
@@ -19,17 +23,16 @@ Route::get('/register', function () {
     return Inertia::render('Auth/Register');
 })->name('register');
 
-// 🔹 Ruta del Dashboard
-Route::get('/dashboard', function () {
-    return Inertia::render('Dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
-
-// 🔹 Gestión de alumnos (controlador + vistas Inertia)
-Route::middleware(['auth'])->group(function () {
+// 🔹 Rutas protegidas
+Route::middleware(['auth', 'verified'])->group(function () {
+    // Dashboard principal con estadísticas
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    
+    // Gestión completa de alumnos
     Route::get('/alumnos', [AlumnoController::class, 'index'])->name('alumnos.index');
-Route::post('/alumnos', [AlumnoController::class, 'store'])->name('alumnos.store');
-Route::put('/alumnos/{alumno}', [AlumnoController::class, 'update'])->name('alumnos.update');
-Route::delete('/alumnos/{alumno}', [AlumnoController::class, 'destroy'])->name('alumnos.destroy');
+    Route::post('/alumnos', [AlumnoController::class, 'store'])->name('alumnos.store');
+    Route::put('/alumnos/{alumno}', [AlumnoController::class, 'update'])->name('alumnos.update');
+    Route::delete('/alumnos/{alumno}', [AlumnoController::class, 'destroy'])->name('alumnos.destroy');
 
     // Perfil
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

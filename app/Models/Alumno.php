@@ -16,6 +16,7 @@ class Alumno extends Model
         'apellido',
         'nombre',
         'curso',
+        'fecha_ingreso',
         'division',
         'email',
         'telefono',
